@@ -1,15 +1,14 @@
 # Archive Shopper
 
-A browser-based vintage fashion watchlist and matching prototype.
+Vintage fashion watchlist and matching prototype.
 
-## Deploy the demo
-Import this public repository into Vercel, select the Other framework preset, leave the build command empty and set the output directory to `.`. Alternatively enable GitHub Pages from the main branch root. No build dependencies or credentials are needed for this static demo.
+**Public demo:** https://archive-shopper.foundsome-launch.workers.dev/
 
 ## Current status
-The frontend stores preferences locally in the browser, matches fictional listings and previews a simulated notification. It does not send messages, scrape marketplaces or connect to a hosted database. Sample data are labeled in the UI.
+Responsive static frontend deployed to Cloudflare Workers, with browser-local watchlists and optional Supabase Auth and database persistence. Eight fictional sample listings are seeded in the hosted database. Marketplace scraping and WhatsApp delivery are not live; the listing simulation and alert preview are explicitly labeled. Cloud signup and save/load code are deployed but end-to-end browser authentication has not been independently verified.
 
-## Database setup (not yet applied)
-Target: Supabase project `anvpojpyaglsnemcqkis`. Review `supabase/setup.sql`, run it in that project's SQL editor after confirming permissions, and expose only the required `archive_shopper` schema in Data API settings if using the Data API. Enable authentication and use only a publishable key in the browser. Never commit privileged keys. The schema includes owner-based RLS, normalized preference tuples, listings, a match view and deduplicated alerts. The SQL has not been tested on the hosted project. Do not erase unrelated data; inspect and back up before any reset.
+## Database
+Dedicated Archive Shopper project: `ruebfzfmrotzrutvauqo`. `supabase/setup.sql` contains the schema, policies, atomic preference replacement function and sample data for a clean project. The schema has been applied and read back. Only authenticated users can write their own preferences; public listings are read-only for authenticated users. The browser uses a publishable key, not a service role key. Guest sign-in depends on enabling anonymous auth in the Supabase dashboard. Email registration may require confirmation. Save replaces the signed-in user's cloud watchlist. No password or access token is stored persistently by the app.
 
-## Remaining integrations
-Connect Supabase Auth and the frontend to the schema, implement an authorized marketplace feed or compliant scraper with verified provenance, and run server-side WhatsApp delivery with explicit user opt-in and Twilio secrets stored privately. No live marketplace integration or delivery has been verified.
+## Hosting
+`index.html` is the standalone frontend; `deployment/worker.js` is the deployed Worker source (regenerate it when changing HTML). The live deployment is independent from GitHub; commits do not automatically redeploy. Do not publish secrets. For Vercel or GitHub Pages, serve the root index.html with no build step. For production, configure auth redirect URLs, abuse protections, actual authorized marketplace feeds and a server-side notification service with consent and deduplication.
